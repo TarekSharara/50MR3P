@@ -1,6 +1,6 @@
 /* 3P Qual – offline service worker. Change VERSION after every update of index.html */
 const PREFIX = "r3q-qual-";
-const VERSION = PREFIX + "v2";
+const VERSION = PREFIX + "v6";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./r3q-icon-180.png", "./r3q-icon-192.png", "./r3q-icon-512.png"];
 
 self.addEventListener("install", e => {

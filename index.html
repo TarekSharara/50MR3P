@@ -51,6 +51,10 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 h1{font-family:var(--f-disp); font-weight:700; font-size:clamp(28px,4vw,42px); line-height:1.15; margin:2px 0 4px; text-wrap:balance}
 .lead{margin:0; color:var(--muted); max-width:62ch}
 .hdr-side{display:flex; flex-direction:column; gap:10px; align-items:flex-end}
+.hdr-top{display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; width:100%}
+.hdr-top>div:first-child{flex:1 1 520px; min-width:0}
+.aibox{flex:0 1 auto; border:2px solid #E0362C; color:#E0362C; padding:22px 18px; text-align:center; font-weight:700; line-height:1.7; font-size:clamp(14px,1.6vw,17px); font-family:Arial,"Segoe UI",sans-serif; background:transparent; margin-inline:auto}
+.aibox[hidden]{display:none}
 .langbtn{border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:6px 16px; font-weight:700; cursor:pointer}
 .phasechips{display:flex; gap:6px; flex-wrap:wrap}
 .pchip{border:1px solid var(--line); background:var(--panel); color:var(--muted); border-radius:999px; padding:4px 12px; font-size:13px; cursor:pointer}
@@ -80,11 +84,11 @@ nav.tabs button[aria-selected="true"]{color:var(--ink); border-bottom-color:var(
 .steptitle{font-family:var(--f-disp); font-size:22px; font-weight:700; margin:6px 0 10px; line-height:1.35}
 .cmdbox{background:var(--navy); color:var(--navy-ink); border-radius:10px; padding:10px 14px; margin-bottom:10px}
 .cmdbox .cap{font-size:12px; opacity:.8; margin-bottom:4px}
-.cmdrow{display:grid; grid-template-columns:1fr auto; gap:2px 12px; padding:5px 0; border-top:1px solid rgba(255,255,255,.12)}
+.cmdrow{display:grid; grid-template-columns:1fr; gap:2px 12px; padding:6px 0; border-top:1px solid rgba(255,255,255,.12)}
 .cmdrow:first-of-type{border-top:0}
 .cmdrow .c{font-family:var(--f-mono); font-weight:600; font-size:14px; direction:ltr; text-align:start; overflow-wrap:anywhere}
 body[dir="rtl"] .cmdrow .c{text-align:right}
-.cmdrow .at{font-family:var(--f-mono); font-size:12.5px; opacity:.85; direction:ltr}
+.cmdrow .at{font-size:12.5px; opacity:.85; unicode-bidi:plaintext; text-align:start}
 .desc{margin:0 0 10px}
 .chip{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; font-size:12px; font-weight:700; border:1px solid rgba(0,0,0,.25); vertical-align:-5px; font-family:var(--f-mono)}
 .ref{font-size:12px; color:var(--muted); font-family:var(--f-mono)}
@@ -279,11 +283,14 @@ body[dir="rtl"] .resrow .boardcard{order:0}
 <body>
 <div class="wrap">
   <header class="hdr">
+    <div class="hdr-top">
     <div>
       <p class="eyebrow" id="eyebrow"></p>
       <h1 id="h1"></h1>
       <p class="lead" id="lead"></p>
       <p class="byline" id="byline"></p>
+    </div>
+    <div class="aibox" id="aivoice" hidden></div>
     </div>
     <div class="hdr-side">
       <div class="row"><div class="seg evseg" role="group" aria-label="Event"><button id="evm" aria-pressed="true"></button><button id="evw" aria-pressed="false"></button></div><button class="langbtn" id="sndbtn" aria-pressed="true"></button><button class="langbtn" id="fsbtn" hidden></button><button class="langbtn" id="langbtn"></button></div>
@@ -344,7 +351,9 @@ body[dir="rtl"] .resrow .boardcard{order:0}
           <div class="row"><span class="small" id="speedl"></span><div class="seg" role="group"><button id="sp1" aria-pressed="true">×1</button><button id="sp2" aria-pressed="false">×2</button><button id="sp4" aria-pressed="false">×4</button><button id="sp8" aria-pressed="false">×8</button><button id="sp16" aria-pressed="false">×16</button></div>
             <label class="row small" style="margin-inline-start:auto"><input type="checkbox" id="quizme"><span id="quizmel"></span></label></div>
           <div class="row"><button class="btn" id="bvoice"></button><select class="grow" id="vmode" aria-label="Narration"></select></div>
-          <div class="row"><select class="grow" id="vrate" aria-label="Rate"></select><select class="grow" id="vvoice" aria-label="Voice"></select></div>
+          <div class="row"><select class="grow" id="vrate" aria-label="Rate"></select></div>
+          <div class="row" style="align-items:center"><label class="small" for="vvoice" id="vvoicel" style="min-width:7.5em"></label><select class="grow" id="vvoice" aria-label="English voice"></select><button class="btn" id="vtesten" type="button">▶</button></div>
+          <div class="row" style="align-items:center"><label class="small" for="vvoicear" id="vvoicearl" style="min-width:7.5em"></label><select class="grow" id="vvoicear" aria-label="Arabic voice"></select><button class="btn" id="vtestar" type="button">▶</button></div>
           <div class="row"><select class="grow" id="scen" aria-label="Scenario"></select><button class="btn" id="bstart"></button></div>
           <p class="small" id="scennote" style="margin:0"></p>
           <p class="small kbd" id="kbdhint" style="margin:0"></p>
@@ -410,11 +419,11 @@ ar:{eyebrow:"بندقية 50م 3 أوضاع · التأهيل · 3 × 20 طلق�
  snd1:"🔊 الصوت: يعمل",snd0:"🔇 الصوت: مغلق",fs:"⛶ ملء الشاشة",fsx:"⛶ خروج من ملء الشاشة",anncap:"ملاحظة",
  kbd:"لوحة المفاتيح: <kbd>←</kbd> التالي · <kbd>→</kbd> السابق · <kbd>مسافة</kbd> تشغيل/إيقاف · <kbd>K</kbd> إيقاف مؤقت · <kbd>T</kbd> تدريب رئيس ضباط الميدان · <kbd>F</kbd> ملء الشاشة · <kbd>L</kbd> اللغة · <kbd>M</kbd> الصوت · <kbd>Home</kbd> من البداية",
  by:"إعداد: الحكم الدولي طارق شرارة",byf:"© T.SHARARA",
- lang:"English",ph:["قبل المباراة والإعداد والاختبار","المرتكز · 20 طلقة","الراقد · 20 طلقة","الواقف · 20 طلقة","النتائج والتأهل للنهائي"],tabSim:"المحاكي",tabCases:"حالات تحكيمية",tabIrr:"المخالفات والعقوبات",irrH:"المخالفات والعقوبات في تأهيل بندقية 50م 3 أوضاع",irrSub:"المخالفة، العقوبة أو الإجراء، ورقم القاعدة. اضغط «عرض في المحاكي» لمشاهدتها أثناء التأهيل.",irrCols:["المخالفة","العقوبة / الإجراء","القاعدة",""],show:"▶ عرض في المحاكي",
+ lang:"English",ph:["قبل المباراة والإعداد والاختبار","رمي المباراة · 60 طلقة (مرتكز ← راقد ← واقف)","النتائج والتأهل للنهائي"],tabSim:"المحاكي",tabCases:"حالات تحكيمية",tabIrr:"المخالفات والعقوبات",irrH:"المخالفات والعقوبات في تأهيل بندقية 50م 3 أوضاع",irrSub:"المخالفة، العقوبة أو الإجراء، ورقم القاعدة. اضغط «عرض في المحاكي» لمشاهدتها أثناء التأهيل.",irrCols:["المخالفة","العقوبة / الإجراء","القاعدة",""],show:"▶ عرض في المحاكي",
  step:"الخطوة",of:"من",cmdcap:"أوامر رئيس ضباط الميدان (CRO) وتوقيتها",nocmd:"لا يوجد أمر في هذه الخطوة",train:"⏱ تدريب رئيس ضباط الميدان بالزمن الحقيقي من هنا",
  sayAt:"عند الصفر قل:",sayNow:"قل الآن",wait:"انتظر",pause:"إيقاف مؤقت",resume:"استئناف",nextStage:"المرحلة التالية",close:"إغلاق",auto:"أكمل التالي تلقائياً",beep:"تنبيه صوتي",
  prev:"→ السابق",next:"التالي ←",play:"▶ تشغيل",stop:"■ إيقاف",speed:"السرعة",quizme:"اختبرني قبل كل خطوة",
- voiceOn:"🔊 تشغيل الشرح الصوتي",voiceOff:"🔇 إيقاف الشرح الصوتي",vmode:["الشرح والأوامر","الأوامر فقط"],vrate:["قراءة عادية","قراءة بطيئة","قراءة سريعة"],novoice:"الصوت الافتراضي للجهاز",
+ voiceOn:"🔊 تشغيل الشرح الصوتي",voiceOff:"🔇 إيقاف الشرح الصوتي",vmode:["الشرح والأوامر","الأوامر فقط"],vrate:["قراءة عادية","قراءة بطيئة","قراءة سريعة"],novoice:"الصوت الافتراضي للجهاز",vEnL:"الصوت الإنجليزي (الأوامر)",vArL:"الصوت العربي (الشرح)",
  scen:["سيناريو نتائج جديد…","تعادل على المركز الثامن (القاعدة 6.15.1)","مخالفة: طلقة قبل بدء الإعداد والاختبار","مخالفة: طلقة بعد END OF PREPARATION … STOP","مخالفة: طلقة اختبار أثناء المرتكز بعد البدء","لم يحوّل الهدف إلى الاختبار بعد المرتكز","مخالفة: 21 طلقة مباراة في المرتكز","مخالفة: طلقة مباراة متقاطعة","مخالفة: طلقة اختبار على هدف مباراة لاعب آخر","مخالفة: طلقة بعد STOP","مخالفة: طلقتان لم تُطلقا في الوقت","وصول متأخر","انقطاع أكثر من 5 دقائق ونقل اللاعب","عطل في السلاح","كل الحالات في قطار واحد"],fromStart:"من البداية",
  usenames:"استخدام أسماء اللاعبين",nameshelp:"اكتب اسم العائلة لكل لاعب حسب نقطة رميه (1–12). الدولة اختيارية.",
  pasteph:"أو الصق القائمة هنا، اسم في كل سطر بترتيب نقاط الرمي 1 إلى 12:\nMORENO ESP\nFARID EGY\n…",fill:"تعبئة من القائمة",clearn:"مسح الأسماء",famph:"اسم العائلة",nocph:"الدولة",
@@ -422,7 +431,7 @@ ar:{eyebrow:"بندقية 50م 3 أوضاع · التأهيل · 3 × 20 طلق�
  col:{rk:"المركز",sh:"اللاعب",last:"آخر مجموعة",tot:"المجموع",st:"الحالة",x:"X",q:"التأهل",ps:["مرتكز","راقد","واقف"],pl:["م","ر","و"]},
  st:{fp:"على نقطة الرمي",entry:"قبل الدخول",shoot:"يرمي",done:"انتهى",q:"إلى النهائي",nq:"—"},
  timer:"زمن المباراة",lg:["نقطة الرمي","هدف احتياطي","طلقة مباراة","طلقة اختبار"],
- f:{line:"خط الأهداف — 50م",fl:"خط الرمي",res:"احتياطي",pos:{K:"وضع المرتكز",P:"الوضع الراقد",S:"الوضع الواقف"}},
+ f:{line:"خط الأهداف — 50م",fl:"خط الرمي",res:"احتياطي",pos:{K:"وضع المرتكز",P:"الوضع الراقد",S:"الوضع الواقف",M:"مرتكز ← راقد ← واقف"}},
  gateQ:"قبل أن تكمل: ما الذي يحدث بعد ذلك؟",right:"صحيح.",wrong:"ليس هذا. الصحيح:",go:"تابع",
  scenNote:{none:"نتائج عشوائية بدون تعادل على المركز الثامن.",tie:"في هذا السيناريو تعادل على المركز الثامن يُفض بالقاعدة 6.15.1.",irr:"حالات في هذا القطار: "},
  caseTag:"اختبر قرارك",caseNo:"الحالة",cprev:"→ السابقة",cnext:"التالية ←",crestart:"ابدأ من جديد",clisten:"🔊 اسمع الحالة",cscore:"إجاباتك الصحيحة:",notq:"ليست الإجابة الصحيحة.",
@@ -432,11 +441,11 @@ en:{eyebrow:"50m Rifle 3 Positions · Qualification · 3 × 20 shots (kneeling, 
  snd1:"🔊 Sound: on",snd0:"🔇 Sound: off",fs:"⛶ Full screen",fsx:"⛶ Exit full screen",anncap:"Note",
  kbd:"Keyboard: <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>Space</kbd> play/stop · <kbd>K</kbd> pause · <kbd>T</kbd> CRO trainer · <kbd>F</kbd> full screen · <kbd>L</kbd> language · <kbd>M</kbd> sound · <kbd>Home</kbd> from the start",
  by:"Prepared by: International Judge Tarek Sharara",byf:"© T.SHARARA",
- lang:"العربية",ph:["Before the match, preparation & sighting","Kneeling · 20 shots","Prone · 20 shots","Standing · 20 shots","Results & qualification"],tabSim:"Simulator",tabCases:"Judging cases",tabIrr:"Irregularities & penalties",irrH:"Irregularities & penalties in 50m Rifle 3 Positions Qualification",irrSub:"Each irregularity, its penalty or procedure, and the rule. Use Show in simulator to watch it happen in a relay.",irrCols:["Irregularity","Penalty / procedure","Rule",""],show:"▶ Show in simulator",
+ lang:"العربية",ph:["Before the match, preparation & sighting","MATCH firing · 60 shots (kneeling → prone → standing)","Results & qualification"],tabSim:"Simulator",tabCases:"Judging cases",tabIrr:"Irregularities & penalties",irrH:"Irregularities & penalties in 50m Rifle 3 Positions Qualification",irrSub:"Each irregularity, its penalty or procedure, and the rule. Use Show in simulator to watch it happen in a relay.",irrCols:["Irregularity","Penalty / procedure","Rule",""],show:"▶ Show in simulator",
  step:"Step",of:"of",cmdcap:"CRO commands and timing",nocmd:"No command in this step",train:"⏱ Train as CRO in real time from here",
  sayAt:"At zero, say:",sayNow:"Say now",wait:"Wait",pause:"Pause",resume:"Resume",nextStage:"Next stage",close:"Close",auto:"Continue automatically",beep:"Sound cue",
  prev:"← Back",next:"Next →",play:"▶ Play",stop:"■ Stop",speed:"Speed",quizme:"Quiz me before each step",
- voiceOn:"🔊 Play narration",voiceOff:"🔇 Stop narration",vmode:["Explanation and commands","Commands only"],vrate:["Normal speed","Slow","Fast"],novoice:"Device default voice",
+ voiceOn:"🔊 Play narration",voiceOff:"🔇 Stop narration",vmode:["Explanation and commands","Commands only"],vrate:["Normal speed","Slow","Fast"],novoice:"Device default voice",vEnL:"English voice (commands)",vArL:"Arabic voice (narration)",
  scen:["New random results…","Tie for 8th place (Rule 6.15.1)","Irregularity: shot before preparation START","Irregularity: shot after END OF PREPARATION … STOP","Irregularity: sighting shot in kneeling after MATCH START","Target not switched to SIGHTING after kneeling","Irregularity: 21 MATCH shots in kneeling","Irregularity: crossfire of a MATCH shot","Irregularity: sighter on another athlete's MATCH target","Irregularity: shot after STOP","Irregularity: two shots not fired in time","Late arrival","Interruption over 5 minutes, athlete moved","Rifle malfunction","All cases in one relay"],fromStart:"From the start",
  usenames:"Use athletes' names",nameshelp:"Enter each athlete's family name by firing point (1–12). Country code is optional.",
  pasteph:"Or paste the list here, one name per line for firing points 1 to 12:\nMORENO ESP\nFARID EGY\n…",fill:"Fill from list",clearn:"Clear names",famph:"Family name",nocph:"NOC",
@@ -444,7 +453,7 @@ en:{eyebrow:"50m Rifle 3 Positions · Qualification · 3 × 20 shots (kneeling, 
  col:{rk:"Rank",sh:"Athlete",last:"Last series",tot:"Total",st:"Status",x:"X",q:"Q",ps:["Kneel","Prone","Stand"],pl:["K","P","S"]},
  st:{fp:"At firing point",entry:"Not yet in",shoot:"Firing",done:"Finished",q:"To the Final",nq:"—"},
  timer:"Match time",lg:["Firing point","Reserve target","MATCH shot","Sighting shot"],
- f:{line:"Target line — 50 m",fl:"Firing line",res:"Reserve",pos:{K:"Kneeling",P:"Prone",S:"Standing"}},
+ f:{line:"Target line — 50 m",fl:"Firing line",res:"Reserve",pos:{K:"Kneeling",P:"Prone",S:"Standing",M:"Kneeling → prone → standing"}},
  gateQ:"Before you continue: what happens next?",right:"Correct.",wrong:"Not this one. Correct answer:",go:"Continue",
  scenNote:{none:"Random results with no tie for 8th place.",tie:"This scenario has a tie for 8th place broken by Rule 6.15.1.",irr:"Cases in this relay: "},
  caseTag:"Test your call",caseNo:"Case",cprev:"← Previous",cnext:"Next →",crestart:"Start again",clisten:"🔊 Read the case",cscore:"Correct answers:",notq:"Not quite.",
@@ -514,12 +523,12 @@ function simulate(plan,names,quick){
   const PN={K:{ar:"المرتكز",en:"kneeling"},P:{ar:"الراقد",en:"prone"},S:{ar:"الواقف",en:"standing"}};
 
   /* ---- before the match ---- */
-  {const stg=[{lbl:{ar:"النداء إلى الخط",en:"Call to the line"},secs:5,say:"ATHLETES TO THE LINE",at:"−25:00",hint:{ar:"قبل البداية المعلنة بخمس وعشرين دقيقة.",en:"25 minutes before the scheduled start."}}];
+  {const stg=[{lbl:{ar:"النداء إلى الخط",en:"Call to the line"},secs:5,say:"ATHLETES TO THE LINE",at:{ar:"قبل وقت البداية بـ 25 دقيقة",en:"25 minutes before the start time"},hint:{ar:"قبل وقت البداية بـ 25 دقيقة. يبدأ رئيس ضباط الميدان ساعة الإيقاف.",en:"25 minutes before the start time. The CRO starts the stopwatch."}}];
    push({ph:0,tag:{ar:"قبل المباراة",en:"Before the match"},title:{ar:"النداء إلى الخط: 10 دقائق للتجهيز",en:"Call to the line: 10 minutes to set up"},
     desc:{ar:"يُستدعى اللاعبون إلى الخط قبل البداية المعلنة لكل قطار بخمس وعشرين (25) دقيقة. لا يجوز وضع الأسلحة والمعدات على نقاط الرمي قبل نداء رئيس ضباط الميدان. بعد ATHLETES TO THE LINE يُمنح اللاعبون 10 دقائق لتجهيز معداتهم، ويجوز لهم تناول البندقية والرمي الجاف (ويمكن إزالة أعلام الأمان لذلك) وتمارين الحمل والتصويب قبل بدء زمن الإعداد والاختبار.",
           en:"Athletes are called to the line twenty-five (25) minutes before the scheduled start of each relay. Guns and equipment may not be placed on the firing points before the CRO calls the athletes to the line. After ATHLETES TO THE LINE athletes have 10 minutes to set up; they may handle their rifles, dry fire (safety flags may be removed for that) and do holding and aiming exercises before the Preparation and Sighting Time."},
     ref:"6.11.9.2 · 6.11.1.1 c, e",pos:pm(()=>"fp"),equip:true,walk:true,stages:stg,cmds:cmdsFrom(stg)});}
-  {const stg=[{lbl:{ar:"فحوصات ما قبل المباراة",en:"Pre-competition checks"},secs:570,say:null,hint:{ar:"لجنة الحكام وضباط الميدان خلال الدقائق العشر قبل الإعداد والاختبار.",en:"Jury and Range Officers, during the 10 minutes before preparation and sighting."}}];
+  {const stg=[{lbl:{ar:"فحوصات ما قبل المباراة",en:"Pre-competition checks"},secs:595,say:null,hint:{ar:"لجنة الحكام وضباط الميدان خلال الدقائق العشر قبل الإعداد والاختبار.",en:"Jury and Range Officers, during the 10 minutes before preparation and sighting."}}];
    push({ph:0,tag:{ar:"قبل المباراة",en:"Before the match"},title:{ar:"فحوصات لجنة الحكام وضباط الميدان",en:"Jury and Range Officer checks"},
     desc:{ar:"يجب أن تكتمل جميع فحوصات اللاعبين بواسطة ضباط الميدان قبل بدء زمن الإعداد والاختبار، ويجب أن تكون أهداف الاختبار مرئية قبل بدئه بعشر دقائق على الأقل.",en:"All athlete checks by the Range Officers must be completed before the Preparation and Sighting Time starts; sighting targets must be visible at least 10 minutes before it starts."},
     ref:"6.11.9.2 · 6.11.1.1 b, f",pos:pm(()=>"fp"),equip:true,stages:stg,cmds:[]});}
@@ -528,18 +537,18 @@ function simulate(plan,names,quick){
       {ar:`أطلق {${x.p}} طلقة قبل أمر البدء. لا علاقة للأمر بالسلامة (6.2.3.5)، لذلك تُسجَّل أول طلقة مباراة له صفراً. إذا تعلق الأمر بالسلامة يجوز استبعاده.`,en:`{${x.p}} fires a shot before the START command. Safety is not involved (6.2.3.5), so his first competition shot is recorded as a miss (0). If safety were involved he may be disqualified.`},"6.11.1.1 h"); });
   has("late").forEach(x=>{ A[x.p].status="entry"; });
   const sightShooters=POS.filter(p=>A[p].status!=="entry");
-  {const stg=[{lbl:{ar:"قبل البدء",en:"Before start"},secs:5,say:"PREPARATION AND SIGHTING TIME … START",at:"−15:30",hint:{ar:"15 دقيقة إعداد واختبار تنتهي قبل البداية بحوالي 30 ثانية.",en:"15 minutes of preparation and sighting ending about 30 seconds before the start."}},
-     {lbl:{ar:"الإعداد والاختبار",en:"Preparation & sighting"},secs:870,say:"30 SECONDS",at:"−01:00",hint:{ar:"بعد 14:30 يعلن رئيس ضباط الميدان 30 SECONDS.",en:"After 14:30 the Chief Range Officer announces 30 SECONDS."}},
-     {lbl:{ar:"آخر 30 ثانية",en:"Last 30 seconds"},secs:30,say:"END OF PREPARATION AND SIGHTING … STOP",at:"−00:30",hint:{ar:"ثم وقفة حوالي 30 ثانية لإعادة ضبط الأهداف على MATCH.",en:"Then a pause of about 30 seconds while targets are reset to MATCH."}}];
+  {const stg=[{lbl:{ar:"قبل البدء",en:"Before start"},secs:5,say:"PREPARATION AND SIGHTING TIME … START",at:{ar:"بعد 10 دقائق من النداء إلى الخط",en:"10 minutes after the call to the line"},hint:{ar:"بعد 10 دقائق من النداء إلى الخط. يُعاد ضبط ساعة الإيقاف، و15 دقيقة إعداد واختبار.",en:"10 minutes after the call to the line. The stopwatch is reset; 15 minutes of preparation and sighting."}},
+     {lbl:{ar:"الإعداد والاختبار",en:"Preparation & sighting"},secs:870,say:"30 SECONDS",at:{ar:"بعد 14 دقيقة و30 ثانية من بدء الإعداد والاختبار",en:"14 min 30 s after preparation and sighting starts"},hint:{ar:"بعد 14 دقيقة و30 ثانية يعلن رئيس ضباط الميدان 30 SECONDS.",en:"After 14 min 30 s the Chief Range Officer announces 30 SECONDS."}},
+     {lbl:{ar:"آخر 30 ثانية",en:"Last 30 seconds"},secs:30,say:"END OF PREPARATION AND SIGHTING … STOP",at:{ar:"بعد 15 دقيقة من بدء الإعداد والاختبار",en:"15 minutes after preparation and sighting starts"},hint:{ar:"ثم وقفة حوالي 30 ثانية لإعادة ضبط الأهداف على MATCH.",en:"Then a pause of about 30 seconds while targets are reset to MATCH."}}];
    sightShooters.forEach(p=>{A[p].last=plan.sight[p].K.slice(); A[p].lastKind="sight";});
    push({ph:0,tag:{ar:"الإعداد والاختبار",en:"Preparation & sighting"},title:{ar:"15 دقيقة إعداد واختبار",en:"15 minutes preparation and sighting"},
-    desc:{ar:"يبدأ زمن الإعداد والاختبار المشترك (15 دقيقة) بالأمر PREPARATION AND SIGHTING TIME … START، ولا يجوز إطلاق أي طلقة قبله. يُطلق اللاعبون عدداً غير محدود من طلقات الاختبار، وعادةً في وضع المرتكز لأنه أول أوضاع المباراة. بعد 14 دقيقة و30 ثانية: 30 SECONDS، وفي النهاية: END OF PREPARATION AND SIGHTING … STOP.",en:"The combined 15-minute Preparation and Sighting Time begins with PREPARATION AND SIGHTING TIME … START; no shot may be fired before it. Athletes fire unlimited sighting shots, normally in kneeling, the first position of the match. After 14:30: 30 SECONDS; at the end: END OF PREPARATION AND SIGHTING … STOP."},
+    desc:{ar:"يبدأ زمن الإعداد والاختبار المشترك (15 دقيقة) بالأمر PREPARATION AND SIGHTING TIME … START، ولا يجوز إطلاق أي طلقة قبله. يُطلق اللاعبون عدداً غير محدود من طلقات الاختبار، وعادةً في وضع المرتكز لأنه أول أوضاع المباراة. بعد 14 دقيقة و30 ثانية: 30 SECONDS، وفي النهاية: END OF PREPARATION AND SIGHTING … STOP.",en:"The combined 15-minute Preparation and Sighting Time begins with PREPARATION AND SIGHTING TIME … START; no shot may be fired before it. Athletes fire unlimited sighting shots, normally in kneeling, the first position of the match. After 14 min 30 s: 30 SECONDS; at the end: END OF PREPARATION AND SIGHTING … STOP."},
     ref:"7.7.2 · 6.11.1.1 g, i, j",pos:pm(p=>A[p].status==="entry"?"entry":"fp"),fire:{shooters:sightShooters,vals:Object.fromEntries(sightShooters.map(p=>[p,plan.sight[p].K.slice()])),kind:"sight",dur:900,base:0},stages:stg,cmds:cmdsFrom(stg)});}
   POS.forEach(p=>{A[p].last=null; A[p].lastKind=null;});
   has("afterPrep").forEach(x=>{ irrNotes.push({ar:`طلقة بعد STOP (${x.p})`,en:`shot after preparation STOP (${x.p})`});
     irrStep(0,x.p,"#E5A23A",{ar:`مخالفة: طلقة بعد END OF PREPARATION AND SIGHTING … STOP (${x.p})`,en:`Irregularity: shot after END OF PREPARATION AND SIGHTING … STOP (${x.p})`},
       {ar:`أطلق {${x.p}} طلقة بعد أمر نهاية الإعداد وقبل MATCH FIRING … START. لا تُحتسب طلقة مباراة، ويُخصم نقطتان (2) من أول طلقة مباراة.`,en:`{${x.p}} fires after END OF PREPARATION AND SIGHTING … STOP and before MATCH FIRING … START. It is not counted as a MATCH shot and 2 points are deducted from the first competition shot.`},"6.11.1.1 k"); });
-  {const stg=[{lbl:{ar:"إعادة ضبط الأهداف",en:"Targets reset"},secs:30,say:"MATCH FIRING … START",at:"00:00",hint:{ar:"عند إعادة ضبط جميع الأهداف للمباراة.",en:"When all targets are reset for MATCH firing."}}];
+  {const stg=[{lbl:{ar:"إعادة ضبط الأهداف",en:"Targets reset"},secs:30,say:"MATCH FIRING … START",at:{ar:"بعد حوالي 30 ثانية لإعادة ضبط الأهداف",en:"about 30 seconds later, targets reset"},hint:{ar:"بعد حوالي 30 ثانية لإعادة ضبط جميع الأهداف للمباراة. يُعاد ضبط ساعة الإيقاف: يبدأ حساب زمن المباراة من الصفر.",en:"About 30 seconds later, when all targets are reset for MATCH firing. The stopwatch is reset: match time is counted from zero."}}];
    push({ph:1,tag:{ar:"بداية المباراة",en:"Match start"},title:{ar:"MATCH FIRING … START",en:"MATCH FIRING … START"},
     desc:{ar:"بعد إعادة ضبط جميع الأهداف يُصدر رئيس ضباط الميدان MATCH FIRING … START، وتبدأ 105 دقائق (ميدان مفتوح) لرمي 60 طلقة بالترتيب: 20 مرتكز ثم 20 راقد ثم 20 واقف. كل طلقة بعد START تُسجَّل طلقة مباراة، والرمي الجاف مسموح. لا طلقات اختبار أثناء المرتكز؛ طلقات الاختبار مسموحة فقط عند تغيير الوضع قبل الراقد والواقف.",en:"Once all targets are reset the CRO commands MATCH FIRING … START, and the 105 minutes (outdoor range) for 60 shots begin, in the order 20 kneeling, 20 prone, 20 standing. Every shot after START is a MATCH shot; dry firing is allowed. No sighters during kneeling; sighters are allowed only at the position changes before prone and standing."},
     ref:"6.11.1.2 a–c · 7.7.1 · 6.11.9.2",pos:pm(p=>A[p].status==="entry"?"entry":"fp"),stages:stg,cmds:cmdsFrom(stg)});}
@@ -547,28 +556,16 @@ function simulate(plan,names,quick){
     irrStep(1,p,"#3E8FD8",{ar:`وصول متأخر: لا وقت إضافي (${p})`,en:`Late arrival: no extra time (${p})`},
       {ar:`وصل لاعب النقطة {${p}} بعد انتهاء زمن الإعداد والاختبار. يجوز له المشاركة دون أي وقت إضافي، ولا يُمنح وقت إضافي للاختبار لكن يُسمح له برمي طلقات اختبار ضمن وقته. إذا ثبت أن التأخر لظروف خارجة عن إرادته تمنحه لجنة الحكام وقتاً إضافياً إذا لم يؤخر النهائي، وتحدد متى وعلى أي نقطة يبدأ.`,en:`The athlete on {${p}} arrives after the Preparation and Sighting Time. He may participate without any extra time; no extra sighting time, but sighting shots are allowed within his time. If the late arrival was beyond his control, the Jury must grant extra time if it does not delay the Final, and decide when and where he starts.`},"6.11.4"); });
 
-  /* ---- position change: unlimited sighters, no additional time (7.7.3) ---- */
-  const change=(ps,ph,secs,at)=>{ POSNOW=ps;
-    const sv={}; POS.forEach(p=>{ sv[p]=plan.sight[p][ps].slice(); A[p].last=sv[p].slice(); A[p].lastKind="sight"; });
-    const stg=[{lbl:{ar:`تغيير الوضع إلى ${PN[ps].ar} + طلقات اختبار (تقريبي)`,en:`Change to ${PN[ps].en} + sighters (indicative)`},secs,say:null,at,hint:{ar:"لا أوامر. اللاعب نفسه يحوّل هدفه من MATCH إلى SIGHTING ثم يعيده إلى MATCH. لا وقت إضافي.",en:"No commands. The athlete himself switches his target from MATCH to SIGHTING and back to MATCH. No additional time."}}];
-    push({ph,tag:{ar:"تغيير الوضع",en:"Position change"},title:{ar:`تغيير الوضع إلى ${PN[ps].ar}: طلقات اختبار غير محدودة`,en:`Change to ${PN[ps].en}: unlimited sighters`},
-      desc:{ar:`بعد إكمال 20 طلقة ${ps==="P"?"مرتكز":"راقد"} يغيّر كل لاعب وضعه بسرعته. تحويل الهدف من MATCH إلى SIGHTING ثم العودة إلى MATCH مسؤولية اللاعب. يجوز رمي عدد غير محدود من طلقات الاختبار قبل بدء طلقات المباراة في وضع ${PN[ps].ar}، دون أي وقت إضافي؛ كل ذلك داخل الـ 105 دقائق. العرض يمثل الحالة عند حوالي ${at}.`,
-            en:`After completing 20 ${ps==="P"?"kneeling":"prone"} shots each athlete changes position at his own pace. Switching the target from MATCH to SIGHTING and back to MATCH is the athlete's responsibility. Unlimited sighters may be fired before starting MATCH shots in ${PN[ps].en}, with no additional time; all within the 105 minutes. This shows the state at about ${at}.`},
-      ref:"7.7.3 · 6.10.4 c · 6.11.1.2 c",pos:pm(()=>"fp"),posn:ps,fire:{shooters:POS.slice(),vals:sv,kind:"sight",dur:secs,base:ps==="P"?200:400},stages:stg,cmds:[]}); };
-
-  /* ---- match: 6 series of 10 (K K P P S S) ---- */
-  const CLOCK=["18:00","36:00",null,"51:00","1:01:00",null,"1:25:00"];
-  const SECS=[1080,1080,600,600,1080];
+    /* ---- match: all 60 shots fired continuously within the match time, kneeling → prone → standing (not series by series) ---- */
+  const MV=Object.fromEntries(POS.map(p=>[p,[]])), XV={}, LATER=[];
   for(let n=1;n<=6;n++){
     const ps=POSN[n-1], k0=(n-1)*10+1, vals={};
-    if(n===3) change("P",2,300,"41:00");
-    if(n===3){
+    if(n===3) LATER.push(()=>{
       has("noswitch").forEach(x=>{ const p=x.p; irrNotes.push({ar:`لم يحوّل الهدف إلى الاختبار (${p})`,en:`target not switched to sighting (${p})`});
-        irrStep(2,p,"#3E8FD8",{ar:`لم يحوّل الهدف إلى الاختبار بعد المرتكز (${p})`,en:`Target not switched to SIGHTING after kneeling (${p})`},{ar:`بعد إكمال 20 طلقة مرتكز غيّر {${p}} وضعه إلى الراقد وأطلق 3 طلقات اختبار، لكنه نسي تحويل هدفه من MATCH إلى SIGHTING، فسُجلت كطلقات زائدة في الوضع السابق (المرتكز). حسب القاعدة تُلغى هذه الطلقات الزائدة ويُعاد ضبط الهدف على SIGHTING. لا عقوبة ولا وقت إضافي، ويواصل اختباره ثم مباراته في الراقد.`,en:`After his 20 kneeling shots {${p}} changes to prone and fires 3 sighters, but forgets to switch his target from MATCH to SIGHTING, so they are recorded as extra shots in the previous position (kneeling). The rule says these extra shots are nullified and the target is reset to SIGHTING. No penalty and no extra time; he continues his sighters and then his prone MATCH shots.`},"7.7.3 · 6.10.4 c"); });
+        irrStep(1,p,"#3E8FD8",{ar:`لم يحوّل الهدف إلى الاختبار بعد المرتكز (${p})`,en:`Target not switched to SIGHTING after kneeling (${p})`},{ar:`بعد إكمال 20 طلقة مرتكز غيّر {${p}} وضعه إلى الراقد وأطلق 3 طلقات اختبار، لكنه نسي تحويل هدفه من MATCH إلى SIGHTING، فسُجلت كطلقات زائدة في الوضع السابق (المرتكز). حسب القاعدة تُلغى هذه الطلقات الزائدة ويُعاد ضبط الهدف على SIGHTING. لا عقوبة ولا وقت إضافي، ويواصل اختباره ثم مباراته في الراقد.`,en:`After his 20 kneeling shots {${p}} changes to prone and fires 3 sighters, but forgets to switch his target from MATCH to SIGHTING, so they are recorded as extra shots in the previous position (kneeling). The rule says these extra shots are nullified and the target is reset to SIGHTING. No penalty and no extra time; he continues his sighters and then his prone MATCH shots.`},"7.7.3 · 6.10.4 c"); });
       has("crossSight").forEach(x=>{ const p=x.p, k=lowestS1(p); A[p].pen[k]=(A[p].pen[k]||0)-20; irrNotes.push({ar:`طلقة اختبار على هدف مباراة (${p} → ${x.q})`,en:`sighter onto a MATCH target (${p} → ${x.q})`});
-        irrStep(2,p,"#D93B36",{ar:`طلقة اختبار متقاطعة على هدف مباراة ${x.q} (${p})`,en:`Sighter crossfired onto ${x.q}'s MATCH target (${p})`},{ar:`أثناء طلقات الاختبار قبل الراقد أطلق {${p}} طلقة اختبار على هدف المباراة للاعب {${x.q}}. يُعاقب {${p}} بخصم نقطتين (2) من نتيجته تُخصم من المجموعة الأولى (الطلقة ${k}). على هدف {${x.q}} تُلغى الطلقة المؤكدة دون عقوبة عليه، وإذا تعذر تحديد أي الطلقات له تُحتسب له أعلى طلقة غير محددة.`,en:`During the sighters before prone {${p}} fires a sighting shot onto the MATCH target of {${x.q}}. {${p}} is penalised by 2 points from his own score, deducted from the first series (shot ${k}). On {${x.q}}'s target the confirmed shot is annulled with no penalty to him; if it is impossible to tell which shot is his, he is credited with the highest undetermined shot.`},"6.11.6.3 · 6.11.6.4"); });
-    }
-    if(n===5) change("S",3,360,"1:07:00");
+        irrStep(1,p,"#D93B36",{ar:`طلقة اختبار متقاطعة على هدف مباراة ${x.q} (${p})`,en:`Sighter crossfired onto ${x.q}'s MATCH target (${p})`},{ar:`أثناء طلقات الاختبار قبل الراقد أطلق {${p}} طلقة اختبار على هدف المباراة للاعب {${x.q}}. يُعاقب {${p}} بخصم نقطتين (2) من نتيجته تُخصم من المجموعة الأولى (الطلقة ${k}). على هدف {${x.q}} تُلغى الطلقة المؤكدة دون عقوبة عليه، وإذا تعذر تحديد أي الطلقات له تُحتسب له أعلى طلقة غير محددة.`,en:`During the sighters before prone {${p}} fires a sighting shot onto the MATCH target of {${x.q}}. {${p}} is penalised by 2 points from his own score, deducted from the first series (shot ${k}). On {${x.q}}'s target the confirmed shot is annulled with no penalty to him; if it is impossible to tell which shot is his, he is credited with the highest undetermined shot.`},"6.11.6.3 · 6.11.6.4"); });
+    });
     POSNOW=ps;
     POS.forEach(p=>{ const v=[]; for(let j=0;j<10;j++){ const k=k0+j; let r=plan.raw[p][k], sc=score(r);
         if(k===1&&has("early").some(x=>x.p===p)){ sc=0; r=0; }
@@ -578,38 +575,42 @@ function simulate(plan,names,quick){
         if(n===6&&j===9&&has("afterStop").some(x=>x.p===p)){ sc=0; r=0; }
         A[p].shots[k]=sc; A[p].x[k]=r?isX(r)&&sc===100:false; v.push(sc); }
       if(n===2&&has("extraK").some(x=>x.p===p)) v.push(score(plan.raw[p][61]));
-      vals[p]=v; A[p].last=v.slice(0,10).map((x,j)=>eff(p,k0+j)); A[p].lastKind="series"; });
+      vals[p]=v; MV[p].push(...v.slice(0,10)); if(v.length>10) XV[p]=(XV[p]||[]).concat(v.slice(10)); A[p].last=v.slice(0,10).map((x,j)=>eff(p,k0+j)); A[p].lastKind="series"; });
     if(n===1){ has("afterPrep").forEach(x=>{ A[x.p].pen[1]=(A[x.p].pen[1]||0)-20; }); POS.forEach(p=>A[p].last=A[p].last.map((_,j)=>eff(p,1+j))); }
-    const ci=[0,1,3,4,6][n-1];
-    const stg=n<6?[{lbl:{ar:`${PN[ps].ar} · المجموعة ${n%2?1:2} (تقريبي)`,en:`${PN[ps].en[0].toUpperCase()+PN[ps].en.slice(1)} · series ${n%2?1:2} (indicative)`},secs:SECS[n-1],say:null,at:CLOCK[ci],hint:{ar:"لا أوامر. كل لاعب يرمي بسرعته.",en:"No commands. Each athlete fires at his own pace."}}]
-      :[{lbl:{ar:"الواقف · المجموعة 2",en:"Standing · series 2"},secs:600,say:"10 MINUTES",at:"1:35:00",hint:{ar:"إعلان الوقت المتبقي عبر مكبر الصوت.",en:"Time remaining announced by loudspeaker."}},
-        {lbl:{ar:"آخر 10 دقائق",en:"Last 10 minutes"},secs:300,say:"5 MINUTES",at:"1:40:00",hint:{ar:"قبل نهاية المباراة بخمس دقائق.",en:"5 minutes before the end."}},
-        {lbl:{ar:"آخر 5 دقائق",en:"Last 5 minutes"},secs:300,say:"STOP",at:"1:45:00",hint:{ar:"عند انقضاء 105 دقائق.",en:"When the 105 minutes are over."}}];
-    const sn=n%2?1:2, phn=ps==="K"?1:ps==="P"?2:3;
-    push({ph:phn,tag:{ar:`${PN[ps].ar} ${sn}`,en:`${PN[ps].en} ${sn}`},title:{ar:`${PN[ps].ar} · المجموعة ${sn}: الطلقات ${k0}–${k0+9}`,en:`${PN[ps].en[0].toUpperCase()+PN[ps].en.slice(1)} · series ${sn}: shots ${k0}–${k0+9}`},
-      desc:n<6?{ar:`يرمي كل لاعب بسرعته الخاصة على هدف MATCH؛ العرض يمثل الحالة عند حوالي ${CLOCK[ci]} من زمن المباراة. الدرجات بالدائرة الكاملة (أقصى 10).${n===1?" لا يُسمح بطلقات اختبار في المرتكز بعد START.":""}`,en:`Each athlete fires at his own pace on the MATCH target; this shows the state at about ${CLOCK[ci]} of match time. Full-ring scoring (max 10).${n===1?" No sighters are allowed in kneeling after START.":""}`}
-        :{ar:"يعلن رئيس ضباط الميدان الوقت المتبقي عند 10 دقائق و5 دقائق قبل نهاية زمن المباراة، ثم STOP عند 1:45:00. أي طلقة لم تُطلق خلال زمن المباراة تُحتسب صفراً على الهدف الأخير، وأي طلقة بعد STOP تُحتسب صفراً.",en:"The CRO announces the time remaining at 10 and 5 minutes before the end, then STOP at 1:45:00. Shots not fired within the match time are misses on the last target(s); shots after STOP are misses."},
-      ref:n<6?"6.11.1.2 · 7.7.1":"6.11.1.2 e, f · 6.11.1.3",pos:pm(()=>"fp"),posn:ps,fire:{shooters:POS.slice(),vals,kind:"series",cnt:10,dur:n<6?SECS[n-1]:1200,base:k0},stages:stg,cmds:cmdsFrom(stg)});
-    if(n===2) has("extraK").forEach(x=>{ const p=x.p, k=lowestS1(p); A[p].pen[k]=(A[p].pen[k]||0)-20; irrNotes.push({ar:`21 طلقة مرتكز (${p})`,en:`21 kneeling shots (${p})`});
-      irrStep(1,p,"#D93B36",{ar:`21 طلقة مباراة في وضع المرتكز (${p})`,en:`21 MATCH shots in kneeling (${p})`},{ar:`أطلق {${p}} 21 طلقة مباراة في وضع المرتكز قبل تحويل هدفه. اللاعب أطلق أكثر مما يحدده البرنامج للوضع: تُلغى الطلقة الزائدة على آخر هدف للوضع (أو الأعلى قيمة إذا تعذر تحديدها)، ويُخصم نقطتان (2) عن كل طلقة زائدة من أقل طلقة قيمة في المجموعة الأولى (الطلقة ${k}).`,en:`{${p}} fires 21 MATCH shots in kneeling before switching his target. He fired more shots in the position than the programme provides: the extra shot is annulled on the last target of the position (or the highest value one if it cannot be identified), and 2 points per extra shot are deducted from the lowest value shot in the first series (shot ${k}).`},"6.11.5"); });
-    IRRS.filter(x=>x.s===n).forEach(x=>{ const p=x.p;
+    if(n===2) LATER.push(()=>has("extraK").forEach(x=>{ const p=x.p, k=lowestS1(p); A[p].pen[k]=(A[p].pen[k]||0)-20; irrNotes.push({ar:`21 طلقة مرتكز (${p})`,en:`21 kneeling shots (${p})`});
+      irrStep(1,p,"#D93B36",{ar:`21 طلقة مباراة في وضع المرتكز (${p})`,en:`21 MATCH shots in kneeling (${p})`},{ar:`أطلق {${p}} 21 طلقة مباراة في وضع المرتكز قبل تحويل هدفه. اللاعب أطلق أكثر مما يحدده البرنامج للوضع: تُلغى الطلقة الزائدة على آخر هدف للوضع (أو الأعلى قيمة إذا تعذر تحديدها)، ويُخصم نقطتان (2) عن كل طلقة زائدة من أقل طلقة قيمة في المجموعة الأولى (الطلقة ${k}).`,en:`{${p}} fires 21 MATCH shots in kneeling before switching his target. He fired more shots in the position than the programme provides: the extra shot is annulled on the last target of the position (or the highest value one if it cannot be identified), and 2 points per extra shot are deducted from the lowest value shot in the first series (shot ${k}).`},"6.11.5"); }));
+    IRRS.filter(x=>x.s===n).forEach(x=>LATER.push(()=>{ const p=x.p;
       if(x.t==="sighter"){ irrNotes.push({ar:`طلقة اختبار في المرتكز (${p})`,en:`sighter in kneeling (${p})`});
         irrStep(1,p,"#E5A23A",{ar:`طلقة اختبار أثناء المرتكز بعد البدء (${p})`,en:`Sighting shot in kneeling after MATCH START (${p})`},{ar:`حوّل {${p}} هدفه إلى الاختبار في المجموعة الثانية للمرتكز وأطلق طلقة اختبار. بعد بدء المباراة لا يُسمح بطلقات اختبار إلا عند تغيير الوضع قبل الراقد والواقف (أو بإذن لجنة الحكام)، لذلك تُسجَّل هذه الطلقة صفراً في المسابقة.`,en:`{${p}} switches to sighting in the second kneeling series and fires a sighter. After MATCH START sighters are allowed only at the position changes before prone and standing (or when the Jury permits), so this shot is scored as a miss in the competition.`},"6.11.1.2 c, d · 7.7.3"); }
       if(x.t==="cross"){ irrNotes.push({ar:`طلقة متقاطعة (${p} → ${x.q})`,en:`crossfire (${p} → ${x.q})`});
-        irrStep(2,p,"#D93B36",{ar:`طلقة مباراة متقاطعة: ${p} على هدف ${x.q}`,en:`MATCH crossfire: ${p} onto ${x.q}'s target`},{ar:`أطلق {${p}} طلقة مباراة في الراقد على هدف مباراة اللاعب {${x.q}}. الطلقة المتقاطعة للمباراة تُسجَّل صفراً للاعب {${p}} (دون خصم إضافي؛ خصم النقطتين يكون لطلقة الاختبار المتقاطعة على هدف مباراة لاعب آخر). على هدف {${x.q}} تُلغى الإصابة الزائدة المؤكدة ولا عقوبة عليه؛ وإذا تعذر تحديد أي الطلقات له تُحتسب له أعلى طلقة غير محددة.`,en:`{${p}} fires a prone MATCH shot onto the MATCH target of {${x.q}}. The crossfired competition shot is scored as a miss for {${p}} (no further deduction; the 2-point deduction is for a sighting shot crossfired onto another athlete's MATCH target). On {${x.q}}'s target the confirmed extra hit is annulled with no penalty; if it is impossible to tell which shot is his, he is credited with the highest undetermined shot.`},"6.11.6.1 · 6.11.6.4"); }
+        irrStep(1,p,"#D93B36",{ar:`طلقة مباراة متقاطعة: ${p} على هدف ${x.q}`,en:`MATCH crossfire: ${p} onto ${x.q}'s target`},{ar:`أطلق {${p}} طلقة مباراة في الراقد على هدف مباراة اللاعب {${x.q}}. الطلقة المتقاطعة للمباراة تُسجَّل صفراً للاعب {${p}} (دون خصم إضافي؛ خصم النقطتين يكون لطلقة الاختبار المتقاطعة على هدف مباراة لاعب آخر). على هدف {${x.q}} تُلغى الإصابة الزائدة المؤكدة ولا عقوبة عليه؛ وإذا تعذر تحديد أي الطلقات له تُحتسب له أعلى طلقة غير محددة.`,en:`{${p}} fires a prone MATCH shot onto the MATCH target of {${x.q}}. The crossfired competition shot is scored as a miss for {${p}} (no further deduction; the 2-point deduction is for a sighting shot crossfired onto another athlete's MATCH target). On {${x.q}}'s target the confirmed extra hit is annulled with no penalty; if it is impossible to tell which shot is his, he is credited with the highest undetermined shot.`},"6.11.6.1 · 6.11.6.4"); }
       if(x.t==="malf"){ irrNotes.push({ar:`عطل في البندقية (${p})`,en:`rifle malfunction (${p})`});
-        irrStep(3,p,"#E5A23A",{ar:`عطل في البندقية (${p})`,en:`Rifle malfunction (${p})`},{ar:`في الواقف لم تنطلق خرطوشة {${p}} رغم إطلاق الزناد (عطل مسموح به). يجوز له إصلاح البندقية ومواصلة الرمي، أو مواصلة الرمي ببندقية أخرى من نفس النوع والعيار مطابقة للقواعد (تخضع لفحص موجّه). لا يُمنح وقت إضافي للإصلاح أو الاستبدال في التأهيل، لكن يجوز للجنة الحكام السماح بطلقات اختبار إضافية بعد الإصلاح أو الاستبدال لأن العطل مسموح به، على أن تُطلق جميع الطلقات في الزمن الأصلي.`,en:`In standing {${p}}'s cartridge fails to fire although the trigger was released (an ALLOWABLE malfunction). He may repair the rifle and continue, or continue with another rifle of the same type and calibre that complies with the Rules (subject to targeted testing). No extra time is allowed to repair or replace a gun in Qualification, but because the malfunction is ALLOWABLE the Jury may allow additional sighters after the repair or replacement, with all shots fired within the original time.`},"6.13.2.1 · 6.13.3 · 6.13.4 · 6.11.1.1 l"); }
+        irrStep(1,p,"#E5A23A",{ar:`عطل في البندقية (${p})`,en:`Rifle malfunction (${p})`},{ar:`في الواقف لم تنطلق خرطوشة {${p}} رغم إطلاق الزناد (عطل مسموح به). يجوز له إصلاح البندقية ومواصلة الرمي، أو مواصلة الرمي ببندقية أخرى من نفس النوع والعيار مطابقة للقواعد (تخضع لفحص موجّه). لا يُمنح وقت إضافي للإصلاح أو الاستبدال في التأهيل، لكن يجوز للجنة الحكام السماح بطلقات اختبار إضافية بعد الإصلاح أو الاستبدال لأن العطل مسموح به، على أن تُطلق جميع الطلقات في الزمن الأصلي.`,en:`In standing {${p}}'s cartridge fails to fire although the trigger was released (an ALLOWABLE malfunction). He may repair the rifle and continue, or continue with another rifle of the same type and calibre that complies with the Rules (subject to targeted testing). No extra time is allowed to repair or replace a gun in Qualification, but because the malfunction is ALLOWABLE the Jury may allow additional sighters after the repair or replacement, with all shots fired within the original time.`},"6.13.2.1 · 6.13.3 · 6.13.4 · 6.11.1.1 l"); }
       if(x.t==="interrupt"){ A[p].ext=1; A[p].tslot="R2"; irrNotes.push({ar:`انقطاع ونقل (${p})`,en:`interruption and move (${p})`});
-        irrStep(2,p,"#3E8FD8",{ar:`انقطاع أكثر من 5 دقائق: نقل إلى هدف احتياطي (${p})`,en:`Interruption over 5 minutes: moved to a reserve target (${p})`},{ar:`تعطل هدف {${p}} أثناء الراقد وتوقف 8 دقائق دون خطأ منه ودون عطل في بندقيته أو ذخيرته، ونُقل إلى نقطة الرمي الاحتياطية. يُمنح طلقات اختبار غير محدودة في بداية وقته المتبقي، مع الوقت المفقود، و5 دقائق إضافية. يُسجَّل الشرح الكامل وسبب التمديد في نموذج وقائع الميدان (IR). (أكثر من 3 دقائق فقط: وقت إضافي يعادل الوقت المفقود، أو الوقت المتبقي + دقيقة في آخر 5 دقائق).`,en:`{${p}}'s target fails during prone and he stops for 8 minutes through no fault of his own and not because of his rifle or ammunition; he is moved to a reserve firing point. He gets unlimited sighters at the start of his remaining time, the time lost, plus 5 more minutes. The full explanation and the reason for the extension go on a Range Incident Report. (Over 3 minutes only: extra time equal to the time lost, or remaining time + 1 minute in the last 5 minutes.)`},"6.11.3.1 · 6.11.3.2"); }
-    });
+        irrStep(1,p,"#3E8FD8",{ar:`انقطاع أكثر من 5 دقائق: نقل إلى هدف احتياطي (${p})`,en:`Interruption over 5 minutes: moved to a reserve target (${p})`},{ar:`تعطل هدف {${p}} أثناء الراقد وتوقف 8 دقائق دون خطأ منه ودون عطل في بندقيته أو ذخيرته، ونُقل إلى نقطة الرمي الاحتياطية. يُمنح طلقات اختبار غير محدودة في بداية وقته المتبقي، مع الوقت المفقود، و5 دقائق إضافية. يُسجَّل الشرح الكامل وسبب التمديد في نموذج وقائع الميدان (IR). (أكثر من 3 دقائق فقط: وقت إضافي يعادل الوقت المفقود، أو الوقت المتبقي + دقيقة في آخر 5 دقائق).`,en:`{${p}}'s target fails during prone and he stops for 8 minutes through no fault of his own and not because of his rifle or ammunition; he is moved to a reserve firing point. He gets unlimited sighters at the start of his remaining time, the time lost, plus 5 more minutes. The full explanation and the reason for the extension go on a Range Incident Report. (Over 3 minutes only: extra time equal to the time lost, or remaining time + 1 minute in the last 5 minutes.)`},"6.11.3.1 · 6.11.3.2"); }
+    }));
   }
+
+  Object.keys(XV).forEach(p=>MV[p].push(...XV[p])); /* an extra shot is shown after the athlete's 60 */
+  POSNOW="M";
+  {const stg=[{lbl:{ar:"رمي المباراة",en:"MATCH firing"},secs:5700,say:"10 MINUTES",at:{ar:"قبل نهاية زمن المباراة بـ 10 دقائق",en:"10 minutes before the end of the match time"},hint:{ar:"بعد 95 دقيقة من MATCH FIRING … START. لا أوامر قبل ذلك؛ كل لاعب يرمي ويغيّر وضعه بسرعته.",en:"95 minutes after MATCH FIRING … START. No commands before that; each athlete fires and changes position at his own pace."}},
+     {lbl:{ar:"آخر 10 دقائق",en:"Last 10 minutes"},secs:300,say:"5 MINUTES",at:{ar:"قبل نهاية زمن المباراة بـ 5 دقائق",en:"5 minutes before the end of the match time"},hint:{ar:"بعد 5 دقائق: قبل نهاية المباراة بخمس دقائق.",en:"5 minutes later: 5 minutes before the end."}},
+     {lbl:{ar:"آخر 5 دقائق",en:"Last 5 minutes"},secs:300,say:"STOP",at:{ar:"بعد مرور ساعة و45 دقيقة (105 دقائق) من بدء زمن الرمي",en:"1 hour 45 minutes (105 minutes) after MATCH firing starts"},hint:{ar:"بعد 5 دقائق: عند انقضاء 105 دقائق.",en:"5 minutes later: when the 105 minutes are over."}}];
+   push({ph:1,tag:{ar:"رمي المباراة",en:"MATCH firing"},title:{ar:"رمي المباراة: 60 طلقة في 105 دقائق",en:"MATCH firing: 60 shots in 105 minutes"},
+    desc:{ar:"يرمي كل لاعب طلقاته الستين (60) بسرعته الخاصة طوال زمن المباراة (105 دقائق)، وليس مجموعة بمجموعة: 20 طلقة مرتكز ثم 20 راقد ثم 20 واقف بهذا الترتيب. لا توجد أوامر بين الطلقات أو المجموعات أو عند تغيير الوضع. بعد المرتكز وبعد الراقد يغيّر كل لاعب وضعه بنفسه، وتحويل الهدف من MATCH إلى SIGHTING ثم العودة إلى MATCH مسؤوليته، ويجوز له رمي عدد غير محدود من طلقات الاختبار قبل طلقات المباراة في الراقد والواقف دون أي وقت إضافي. المجموعات من 10 طلقات في كارت النتائج لتسجيل الدرجات وفض التعادل فقط. يعلن رئيس ضباط الميدان الوقت المتبقي عند 10 دقائق و5 دقائق قبل النهاية، ثم STOP عند انتهاء زمن المباراة (بعد مرور ساعة و45 دقيقة (105 دقائق) من بدء زمن الرمي). أي طلقة لم تُطلق خلال زمن المباراة تُحتسب صفراً على الهدف الأخير، وأي طلقة بعد STOP تُحتسب صفراً. الدرجات بالدائرة الكاملة (أقصى 10).",
+          en:"Each athlete fires all 60 shots at his own pace throughout the match time (105 minutes), not series by series: 20 kneeling, then 20 prone, then 20 standing, in that order. There are no commands between shots, series or position changes. After kneeling and after prone each athlete changes position himself; switching the target from MATCH to SIGHTING and back to MATCH is his responsibility, and he may fire unlimited sighters before his prone and standing MATCH shots with no additional time. The 10-shot series on the results card are only for scoring and tie-breaking. The CRO announces the time remaining at 10 and 5 minutes before the end, then STOP when the match time is over (1 hour 45 minutes (105 minutes) after MATCH firing starts). Shots not fired within the match time are misses on the last target; shots after STOP are misses. Full-ring scoring (max 10)."},
+    ref:"6.11.9.2 · 7.7.1 · 7.7.3 · 6.11.1.2 · 6.11.1.3",pos:pm(()=>"fp"),posn:"M",fire:{shooters:POS.slice(),vals:MV,kind:"match",cnt:60,dur:6300,base:1},stages:stg,cmds:cmdsFrom(stg)});}
+  const MI=steps.length-1;
+  LATER.forEach(f=>f());
+  /* penalties decided in the cases are part of the result at STOP */
+  if(!quick){ const tmp={pos:pm(()=>"fp"),posn:"M"}; push(tmp); steps.pop(); steps[MI].res=tmp.res; POS.forEach(p=>{ steps[MI].board[p].total=tmp.board[p].total; steps[MI].board[p].rank=tmp.board[p].rank; }); }
   has("afterStop").forEach(x=>{ irrNotes.push({ar:`طلقة بعد STOP (${x.p})`,en:`shot after STOP (${x.p})`});
-    irrStep(3,x.p,"#E5A23A",{ar:`طلقة بعد STOP (${x.p})`,en:`Shot after STOP (${x.p})`},{ar:`أطلق {${x.p}} طلقته الستين (واقف) بعد الأمر STOP. تُسجَّل صفراً. إذا تعذر التعرف على الطلقة تُخصم الإصابة الأفضل من نتيجة ذلك الهدف وتُسجَّل صفراً.`,en:`{${x.p}} fires his 60th shot (standing) after STOP. It is scored as a miss. If the shot cannot be identified, the best hit is deducted from that target and scored as a miss.`},"6.11.1.3 a, b"); });
+    irrStep(1,x.p,"#E5A23A",{ar:`طلقة بعد STOP (${x.p})`,en:`Shot after STOP (${x.p})`},{ar:`أطلق {${x.p}} طلقته الستين (واقف) بعد الأمر STOP. تُسجَّل صفراً. إذا تعذر التعرف على الطلقة تُخصم الإصابة الأفضل من نتيجة ذلك الهدف وتُسجَّل صفراً.`,en:`{${x.p}} fires his 60th shot (standing) after STOP. It is scored as a miss. If the shot cannot be identified, the best hit is deducted from that target and scored as a miss.`},"6.11.1.3 a, b"); });
   has("unfired").forEach(x=>{ irrNotes.push({ar:`طلقتان لم تُطلقا (${x.p})`,en:`two shots not fired (${x.p})`});
-    irrStep(3,x.p,"#E5A23A",{ar:`طلقتان لم تُطلقا في الوقت (${x.p})`,en:`Two shots not fired in time (${x.p})`},{ar:`عند STOP كان {${x.p}} قد أطلق 58 طلقة فقط. الطلقتان اللتان لم تُطلقا خلال زمن المباراة تُحتسبان صفراً على الأهداف الأخيرة، ما لم يكن رئيس ضباط الميدان أو عضو لجنة الحكام قد أذن بوقت إضافي.`,en:`At STOP {${x.p}} has fired only 58 shots. The two shots not fired within the match time are scored as misses on the last targets, unless the CRO or a Jury Member authorised extra time.`},"6.11.1.2 f"); });
+    irrStep(1,x.p,"#E5A23A",{ar:`طلقتان لم تُطلقا في الوقت (${x.p})`,en:`Two shots not fired in time (${x.p})`},{ar:`عند STOP كان {${x.p}} قد أطلق 58 طلقة فقط. الطلقتان اللتان لم تُطلقا خلال زمن المباراة تُحتسبان صفراً على الأهداف الأخيرة، ما لم يكن رئيس ضباط الميدان أو عضو لجنة الحكام قد أذن بوقت إضافي.`,en:`At STOP {${x.p}} has fired only 58 shots. The two shots not fired within the match time are scored as misses on the last targets, unless the CRO or a Jury Member authorised extra time.`},"6.11.1.2 f"); });
   if(IRRS.some(x=>x.t==="interrupt")){ const p=IRRS.find(x=>x.t==="interrupt").p;
-    const stg=[{lbl:{ar:"الوقت الإضافي للاعب المنقول",en:"Extra time for the moved athlete"},secs:780,say:"STOP",at:"1:58:00",hint:{ar:"8 دقائق مفقودة + 5 دقائق.",en:"8 minutes lost + 5 minutes."}}];
-    push({ph:3,tag:{ar:"وقت إضافي",en:"Extra time"},title:{ar:`وقت إضافي: ${p} يكمل وحده`,en:`Extra time: ${p} finishes alone`},desc:{ar:`يكمل {${p}} على النقطة الاحتياطية في وقته الممدد (الوقت المفقود + 5 دقائق)، ثم يصدر له STOP.`,en:`{${p}} completes his shots on the reserve point in his extended time (time lost + 5 minutes), then STOP for him.`},ref:"6.11.3.2",pos:pm(()=>"fp"),flag:{p,color:"#3E8FD8"},stages:stg,cmds:cmdsFrom(stg)}); }
+    const stg=[{lbl:{ar:"الوقت الإضافي للاعب المنقول",en:"Extra time for the moved athlete"},secs:780,say:"STOP",at:{ar:"بعد الوقت المفقود + 5 دقائق",en:"after the time lost + 5 minutes"},hint:{ar:"8 دقائق مفقودة + 5 دقائق.",en:"8 minutes lost + 5 minutes."}}];
+    push({ph:1,tag:{ar:"وقت إضافي",en:"Extra time"},title:{ar:`وقت إضافي: ${p} يكمل وحده`,en:`Extra time: ${p} finishes alone`},desc:{ar:`يكمل {${p}} على النقطة الاحتياطية في وقته الممدد (الوقت المفقود + 5 دقائق)، ثم يصدر له STOP.`,en:`{${p}} completes his shots on the reserve point in his extended time (time lost + 5 minutes), then STOP for him.`},ref:"6.11.3.2",pos:pm(()=>"fp"),flag:{p,color:"#3E8FD8"},stages:stg,cmds:cmdsFrom(stg)}); }
 
   /* ---- results ---- */
   POS.forEach(p=>{A[p].status="done";});
@@ -620,10 +621,10 @@ function simulate(plan,names,quick){
     for(let n=6;n>=1;n--){ if(ser(a,n)!==ser(b,n)) return {ar:` تعادل {${a}} و{${b}} عند ${f1(t8)} وبنفس عدد العشرات الداخلية: يُفض بأعلى مجموع في آخر مجموعة من 10 طلقات ثم ما قبلها (المجموعة ${n}: ${f1(ser(a,n))} مقابل ${f1(ser(b,n))})، فيتأهل {${a}}.`,en:` {${a}} and {${b}} are tied on ${f1(t8)} with the same inner tens: broken by the last 10-shot series, working backward (series ${n}: ${f1(ser(a,n))} vs ${f1(ser(b,n))}), so {${a}} qualifies.`}; }
     return {ar:` تعادل {${a}} و{${b}}: يُفض بالمقارنة طلقة بطلقة من الطلقة الأخيرة، فيتأهل {${a}}.`,en:` {${a}} and {${b}} tied: broken shot by shot from the last shot, so {${a}} qualifies.`}; };
   const w=why();
-  push({ph:4,tag:{ar:"النتائج",en:"Results"},title:{ar:"الترتيب بعد 60 طلقة",en:"Ranking after 60 shots"},final:true,
+  push({ph:2,tag:{ar:"النتائج",en:"Results"},title:{ar:"الترتيب بعد 60 طلقة",en:"Ranking after 60 shots"},final:true,
     desc:{ar:"يُرتب اللاعبون حسب مجموع الأوضاع الثلاثة، والتعادل يُفض بالقاعدة 6.15.1: أكبر عدد من العشرات الداخلية، ثم آخر مجموعة من 10 طلقات رجوعاً (أي الواقف أولاً)، ثم طلقة بطلقة من الأخيرة (العشرة الداخلية أعلى)، ثم القيم العشرية."+w.ar+" نتائج التأهيل لا تُرحَّل إلى النهائي.",en:"Athletes are ranked by the total of the three positions; ties are broken by Rule 6.15.1: most inner tens, then the last 10-shot series working backward (standing first), then shot by shot from the last (inner ten outranks 10), then decimals."+w.en+" Qualification scores are not carried forward to the Final."},
     ref:"6.15.1 · 6.15.4",ann:null,pos:pm(()=>"fp"),stages:[{lbl:{ar:"إعلان النتائج",en:"Results"},secs:10,say:null,hint:{ar:"النتائج الأولية ثم زمن الاحتجاج.",en:"Preliminary results, then protest time."}}],cmds:[]});
-  push({ph:4,tag:{ar:"التأهل",en:"Qualification"},title:{ar:"أعلى ثمانية إلى النهائي",en:"Top eight to the Final"},final:true,
+  push({ph:2,tag:{ar:"التأهل",en:"Qualification"},title:{ar:"أعلى ثمانية إلى النهائي",en:"Top eight to the Final"},final:true,
     desc:{ar:`مع قطار واحد يتأهل أعلى ثمانية (8) لاعبين إلى النهائي: ${R.slice(0,8).map(p=>"{"+p+"}").join(" ")}. إذا وُجد أكثر من قطار تأهيل، تُعطى راحة 30 دقيقة قبل نداء القطار التالي إلى الخط لإخلاء المعدات وصيانة الأهداف. إذا زاد عدد اللاعبين عن سعة الميدان تُقام قطارات تصفية في اليوم السابق.`,en:`With one relay the top eight (8) athletes advance to the Final: ${R.slice(0,8).map(p=>"{"+p+"}").join(" ")}. With more than one Qualification relay there is a 30-minute break before the next relay is called to the line, to clear equipment and service the targets. If entries exceed the range capacity, Elimination relays are held the day before.`},
     ref:"6.11.9.2 · 6.6.6.1 k",pos:pm(()=>"fp"),stages:[{lbl:{ar:"قائمة النهائي",en:"Finals start list"},secs:10,say:null,hint:{ar:"يتأهل أعلى 8.",en:"Top 8 advance."}}],cmds:[]});
   return {steps,bad:false,events:tie8?[tie8]:[],irrNotes,tie8:!!tie8};
@@ -687,7 +688,8 @@ function drawField(){
 }
 function tokXY(p,zone,b){ if(zone==="entry") return [X[p],FPY+110]; return [X[b.tslot||p],FPY]; }
 /* each athlete fires at a slightly different moment */
-function fireAt(p,j,n){ const jit=(((p.charCodeAt(0)*7+j*13)%10)/10-.5)*.5; return Math.min(.97,Math.max(.03,(j+.5+jit)/n)); }
+function fireAt(p,j,n){ if(n>=25){ /* whole match: each athlete has his own pace */ const c=p.charCodeAt(0)*37+(p.charCodeAt(1)||0)*11, pace=.80+(c%17)/17*.17, jt=(((p.charCodeAt(0)*7+j*13)%10)/10-.5)*.3; return Math.min(.995,Math.max(.005,(j+.5+jt)/n*pace)); }
+  const jit=(((p.charCodeAt(0)*7+j*13)%10)/10-.5)*.5; return Math.min(.97,Math.max(.03,(j+.5+jit)/n)); }
 function impXY(x,v,seed){ const d=Math.min(30,Math.max(0,(109-v))*(false?.9:.5)); const a=((seed*137.5)%360)*Math.PI/180; return [x+Math.cos(a)*d,74+Math.sin(a)*d]; }
 let anim=null;
 function fieldCmd(txt){ if(!CMDG) return; const narrow=($("field").getBoundingClientRect().width||1000)<600; const fs=narrow?30:22;
@@ -698,7 +700,7 @@ function fieldCmd(txt){ if(!CMDG) return; const narrow=($("field").getBoundingCl
 /* the command given at the end of the previous step (e.g. FOR THE NEXT COMPETITION SHOT … LOAD) */
 function prevCmd(i){ const p=STEPS[i-1]; return p&&p.cmds&&p.cmds.length?p.cmds[p.cmds.length-1].c:""; }
 /* firing window of a step: the stage(s) whose time is the 250 s / 50 s firing time (sighting: the whole 5 minutes) */
-function fireWin(st){ const sg=st.stages; if(st.fire.kind==="sight") return {a:0,b:sg.length-1}; let i=-1; sg.forEach((s,j)=>{ if(s.secs===st.fire.dur) i=j; }); if(i<0) return {a:0,b:sg.length-1}; return {a:i,b:i}; }
+function fireWin(st){ const sg=st.stages; if(st.fire.kind==="sight"||st.fire.kind==="match") return {a:0,b:sg.length-1}; let i=-1; sg.forEach((s,j)=>{ if(s.secs===st.fire.dur) i=j; }); if(i<0) return {a:0,b:sg.length-1}; return {a:i,b:i}; }
 function progAt(st,k,e){ const w=fireWin(st), sg=st.stages; if(k<w.a) return 0; if(k>w.b) return 1; let t=e; for(let j=w.a;j<k;j++) t+=sg[j].secs; return Math.min(1,t/st.fire.dur); }
 function landedN(st,prog){ let n=0; const f=st.fire; f.shooters.forEach(p=>{ const v=f.vals[p]||[]; v.forEach((x,j)=>{ if(x!=null&&prog>=fireAt(p,j,v.length)) n++; }); }); return n; }
 /* field at a moment inside a firing step: stage k, e seconds into it */
@@ -720,6 +722,9 @@ function liveView(){ const st=STEPS[I], pr=liveProg(); if(pr==null) return st;
     if(!f.shooters.includes(p)) return;
     const v=f.vals[p]||[]; const got=v.map((x,j)=>x!=null&&pr>=fireAt(p,j,v.length)?x:null); const sum=got.slice(0,cnt).reduce((a,x)=>a+(x||0),0), any=got.some(x=>x!=null);
     if(f.kind==="sight"){ res[p]=q; board[p]=Object.assign({},qb,{last:got,lastKind:"sight"}); return; }
+    if(f.kind==="match"){ const gv=got.slice(0,cnt); for(let n=0;n<6;n++){ const g=gv.slice(n*10,n*10+10).filter(x=>x!=null); res[p].s[n]=g.length?g.reduce((a,b)=>a+b,0):null; res[p].sp[n]=0; }
+      res[p].total=q.total+sum; res[p].x=q.x; const nl=gv.filter(x=>x!=null).length, cs=Math.min(5,Math.max(0,Math.floor((nl-1)/10)));
+      board[p].last=nl?gv.slice(cs*10,cs*10+10):null; board[p].lastKind="series"; board[p].total=res[p].total; board[p].x=q.x; }
     if(f.kind==="series"){ res[p].s[n0]=any?sum:null; res[p].sp[n0]=0; res[p].total=q.total+sum; res[p].x=q.x; board[p].last=got.slice(0,cnt); board[p].lastKind="series"; board[p].total=res[p].total; board[p].x=q.x; } });
   /* live ranking by the running total */
   const order=[...POS].sort((a,b)=>res[b].total-res[a].total||POS.indexOf(a)-POS.indexOf(b)); order.forEach((p,k)=>{ res[p].rank=k+1; board[p].rank=k+1; });
@@ -749,12 +754,13 @@ function renderField(animate){
       if(!vals) return;
       if(inFire && prog<1) TGT[ts].setAttribute("stroke","var(--accent)");
       const n=vals.length; let sum=0, any=false, lastV=null; const sight=kind==="sight";
-      vals.forEach((v,j)=>{ if(v==null) return; if(inFire && prog<fireAt(p,j,n)) return;
+      let g0=-1; if(kind==="match"){ let nl=0; vals.forEach((v,j)=>{ if(v!=null&&!(inFire&&prog<fireAt(p,j,n))) nl++; }); g0=Math.min(5,Math.max(0,Math.floor((nl-1)/10)))*10; }
+      vals.forEach((v,j)=>{ if(v==null) return; if(inFire && prog<fireAt(p,j,n)) return; if(g0>=0&&(j<g0||(j>=g0+10&&g0<50))) return;
         const [ix,iy]=impXY(x,v,(st.fire?st.fire.base:0)*11+j*7+p.charCodeAt(0));
         el("circle",{cx:ix.toFixed(1),cy:iy.toFixed(1),r:4.2,fill:sight?"#9aa7a6":(v===0?"var(--miss)":"var(--accent)"),stroke:"#fff","stroke-width":1.2},IMP[ts]);
-        if(j<(inFire?(st.fire.cnt||5):(kind==="series"?10:5))){ sum+=v; any=true; } lastV=v; });
+        if(g0>=0||j<(inFire?(st.fire.cnt||5):(kind==="series"?10:5))){ sum+=v; any=true; } lastV=v; });
       if(!any) return;
-      LBL["v"+ts].textContent=sight?"•":(kind==="series"?f1(sum):f1(lastV));
+      LBL["v"+ts].textContent=sight?"•":(kind==="series"||kind==="match"?f1(sum):f1(lastV));
     });
     $("timerbar").style.width=(prog*100)+"%";
   };
@@ -785,7 +791,7 @@ function render(animate){
   $("steptag").textContent=L(st.tag); $("steptitle").textContent=L(st.title);
   $("cmdcap").textContent=tt.cmdcap;
   const cl=$("cmdlist"); cl.innerHTML="";
-  if(st.cmds&&st.cmds.length) st.cmds.forEach(c=>{const d=document.createElement("div");d.className="cmdrow";d.innerHTML=`<span class="c">${esc(c.c)}</span><span class="at">${esc(c.at)}</span>`;cl.appendChild(d);});
+  if(st.cmds&&st.cmds.length) st.cmds.forEach(c=>{const d=document.createElement("div");d.className="cmdrow";d.innerHTML=`<span class="c">${esc(c.c)}</span><span class="at">${esc(L(c.at))}</span>`;cl.appendChild(d);});
   else cl.innerHTML=`<div class="cmdrow"><span class="c" style="font-family:var(--f-body);font-weight:500;opacity:.85">${esc(tt.nocmd)}</span></div>`;
   const ab=$("annbox"); ab.hidden=!st.ann; if(st.ann){ $("anncap").textContent=tt.anncap; $("anntext").textContent=st.ann; }
   $("stepdesc").innerHTML=chipify(L(st.desc)); $("stepref").textContent="ISSF "+st.ref;
@@ -796,7 +802,7 @@ function render(animate){
   [1,2,4,8,16].forEach(v=>$("sp"+v).setAttribute("aria-pressed",SPEED===v));
   fillSelect($("vmode"),tt.vmode); fillSelect($("vrate"),tt.vrate); fillSelect($("scen"),tt.scen,SCEN);
   $("bvoice").textContent=VOICE_ON?tt.voiceOff:tt.voiceOn; fillVoices();
-  $("bstart").textContent=tt.fromStart; $("kbdhint").innerHTML=tt.kbd; $("sndbtn").textContent=SOUND?tt.snd1:tt.snd0; $("sndbtn").setAttribute("aria-pressed",SOUND); $("bvoice").disabled=!synth; $("tbeep").disabled=!SOUND; $("clisten").disabled=!synth; $("fsbtn").textContent=document.fullscreenElement?tt.fsx:tt.fs;
+  $("bstart").textContent=tt.fromStart; $("kbdhint").innerHTML=tt.kbd; { const av=$("aivoice"); av.hidden=lang!=="ar"; av.innerHTML=lang==="ar"?"تمت ترجمة الصوت بالذكاء الاصطناعي.<br>ولهذا هناك أخطاء في نطق بعض الكلمات باللغة العربية.":""; } $("sndbtn").textContent=SOUND?tt.snd1:tt.snd0; $("sndbtn").setAttribute("aria-pressed",SOUND); $("bvoice").disabled=!synth; $("tbeep").disabled=!SOUND; $("clisten").disabled=!synth; $("fsbtn").textContent=document.fullscreenElement?tt.fsx:tt.fs;
   const PL={1:{ar:"الذهبية",en:"gold"},2:{ar:"الفضية",en:"silver"},3:{ar:"البرونزية",en:"bronze"}};
   $("scennote").textContent=(((!EVENTS.length&&!IRRN.length)?tt.scenNote.none:(EVENTS.length?tt.scenNote.tie:""))+(IRRN.length?" "+tt.scenNote.irr+IRRN.map(L).join(lang==="ar"?"، ":", ")+".":"")).trim();
   $("tautol").textContent=tt.auto; $("tbeepl").textContent=tt.beep; $("tnext").textContent=tt.nextStage; $("tclose").textContent=tt.close;
@@ -847,7 +853,7 @@ function nextStep(){ if(I>=STEPS.length-1){stopPlay();return false;}
   GATE_OK=false; go(I+1,true); return true; }
 function stopPlay(){ PLAYING=false; if(playT){clearTimeout(playT);playT=null;} $("bplay").textContent=t().play; }
 function schedPlay(ms){ clearTimeout(playT); playDue=performance.now()+ms; playT=setTimeout(playTick,ms); }
-function playTick(){ playT=null; if(anim||performance.now()-ANIM_DONE<1500/SPEED){ schedPlay(300); return; } if(!nextStep()){stopPlay();return} const st=STEPS[I]; schedPlay((st.fire?(st.fire.kind==="series"||st.fire.kind==="sight"?8600:5200):st.walk?5200:4200)/SPEED); }
+function playTick(){ playT=null; if(anim||performance.now()-ANIM_DONE<1500/SPEED){ schedPlay(300); return; } if(!nextStep()){stopPlay();return} const st=STEPS[I]; schedPlay((st.fire?(st.fire.kind==="match"?12000:st.fire.kind==="series"||st.fire.kind==="sight"?8600:5200):st.walk?5200:4200)/SPEED); }
 function play(){ if(PLAYING){stopPlay();return} PAUSED=false; updPause(); PLAYING=true; schedPlay(300); $("bplay").textContent=t().stop; }
 function updPause(){ const b=$("bpause"); if(!b) return; b.innerHTML=(PAUSED?"▶":"❚❚")+'<span class="plbl"> '+(PAUSED?t().resume:t().pause)+"</span>"; b.title=PAUSED?t().resume:t().pause; b.setAttribute("aria-label",b.title); b.setAttribute("aria-pressed",PAUSED); }
 function setPaused(v){ if(PAUSED===v) return; PAUSED=v;
@@ -948,23 +954,47 @@ let SOUND=false; try{ if(localStorage.getItem(KEY+"-sound")==="1") SOUND=true; }
 const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
 function voicesNow(){ try{ const v=synth?synth.getVoices():[]; if(v&&v.length) VOICES=v; }catch(e){} return VOICES; }
 function loadVoices(){ voicesNow(); fillVoices(); }
-let VOICE_PREF=null; try{ VOICE_PREF=localStorage.getItem(KEY+"-voice"); }catch(e){}
+let VOICE_PREF=null, VOICE_PREF_AR=null; try{ VOICE_PREF=localStorage.getItem(KEY+"-voice"); VOICE_PREF_AR=localStorage.getItem(KEY+"-voicear"); }catch(e){}
+/* novelty / effect voices of Apple devices are not offered as narrators */
+const FX=/^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Deranged|Hysterical|Pipe Organ)\b/i;
 const isEn=v=>(v.lang||"").toLowerCase().startsWith("en"), isAr=v=>(v.lang||"").toLowerCase().startsWith("ar");
 function defaultEn(){ const en=VOICES.filter(isEn);
   return en.find(v=>v.name==="Daniel"&&/en-GB/i.test(v.lang)) || en.find(v=>/^daniel\b/i.test(v.name)) || en.find(v=>/en-GB/i.test(v.lang)&&v.localService) || en.find(v=>/en-GB/i.test(v.lang)) || en.find(v=>v.localService) || en[0] || null; }
 function defaultAr(){ const ar=VOICES.filter(isAr); return ar.find(v=>v.localService)||ar[0]||null; }
-function fillVoices(){ const sel=$("vvoice"); const en=VOICES.filter(isEn);
+function fillVoices(){ const tt=t(); if($("vvoicel")) $("vvoicel").textContent=tt.vEnL; if($("vvoicearl")) $("vvoicearl").textContent=tt.vArL;
+  { const sa=$("vvoicear"); const ar=VOICES.filter(v=>isAr(v)&&!FX.test(v.name)); const da=defaultAr(); const ka=VOICE_PREF_AR||sa.value;
+    sa.innerHTML=ar.length?ar.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})${da&&v.name===da.name?" ★":""}</option>`).join(""):`<option value="">${esc(tt.novoice)}</option>`;
+    sa.value=ar.some(v=>v.name===ka)?ka:(da?da.name:""); }
+  const sel=$("vvoice"); const en=VOICES.filter(v=>isEn(v)&&!FX.test(v.name));
   const keep=VOICE_PREF||sel.value; const d=defaultEn();
   sel.innerHTML=en.length?en.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})${d&&v.name===d.name?" ★":""}</option>`).join(""):`<option value="">${esc(t().novoice)}</option>`;
   sel.value=en.some(v=>v.name===keep)?keep:(d?d.name:""); }
 if(synth){ loadVoices(); try{ synth.addEventListener?synth.addEventListener("voiceschanged",loadVoices):(synth.onvoiceschanged=loadVoices); }catch(e){}
   let tries=0; const poll=setInterval(()=>{ const had=VOICES.length; voicesNow(); if(VOICES.length!==had) fillVoices(); if(VOICES.length||++tries>60) clearInterval(poll); },250); }
-function pickVoice(arabic){ voicesNow(); if(arabic) return defaultAr(); const want=$("vvoice").value; return VOICES.find(x=>x.name===want&&isEn(x)) || defaultEn(); }
+function pickVoice(arabic){ voicesNow(); if(arabic){ const wa=$("vvoicear").value; return VOICES.find(x=>x.name===wa&&isAr(x)) || defaultAr(); } const want=$("vvoice").value; return VOICES.find(x=>x.name===want&&isEn(x)) || defaultEn(); }
+/* ---- Arabic pronunciation: vocalised forms of the shooting terms the device voice tends to misread ---- */
+const SAY_AR=[["لجنة الحكام","لَجْنَةُ الحُكَّام"],["ضباط الميدان","ضُبَّاطِ المَيْدَان"],["رئيس ضباط الميدان","رَئِيسُ ضُبَّاطِ المَيْدَان"],["ضابط الميدان","ضَابِطُ المَيْدَان"],
+ ["الشحنة الدافعة","الشُّحْنَةَ الدَّافِعَة"],["الإعداد والاختبار","الإِعْدَادِ وَالاِخْتِبَار"],["الدائرة الكاملة","الدَّائِرَةِ الكَامِلَة"],["الكسور العشرية","الكُسُورِ العَشْرِيَّة"],["العشرات الداخلية","العَشَرَاتِ الدَّاخِلِيَّة"],
+ ["رشتين","رَشَّتَيْن"],["رشتان","رَشَّتَان"],["رشة","رَشَّة"],["المرتكز","المُرْتَكِز"],["مرتكز","مُرْتَكِز"],["الراقد","الرَّاقِد"],["راقد","رَاقِد"],["الواقف","الوَاقِف"],
+ ["طلقتين","طَلْقَتَيْن"],["طلقتان","طَلْقَتَان"],["طلقات","طَلَقَات"],["طلقة","طَلْقَة"],["طلقته","طَلْقَتَه"],["الحكام","الحُكَّام"],["ضباط","ضُبَّاط"],["الاختبار","الاِخْتِبَار"],["الإعداد","الإِعْدَاد"],
+ ["تُحتسب","تُحْتَسَب"],["تحتسب","تُحْتَسَب"],["تُسجَّل","تُسَجَّل"],["صفراً","صِفْرًا"],["صفرا","صِفْرًا"],["أصفاراً","أَصْفَارًا"],["صفر","صِفْر"],["مخالفة","مُخَالَفَة"],["المخالفة","المُخَالَفَة"],["خصم","خَصْم"],["يُخصم","يُخْصَم"],
+ ["نقطتان","نُقْطَتَان"],["نقطتين","نُقْطَتَيْن"],["القطار","القِطَار"],["قطار","قِطَار"],["القطارات","القِطَارَات"],["الهدف","الهَدَف"],["هدف","هَدَف"],["أهداف","أَهْدَاف"],["الأهداف","الأَهْدَاف"],
+ ["النداء","النِّدَاء"],["الخط","الخَطّ"],["النهائي","النِّهَائِي"],["النهائيات","النِّهَائِيَّات"],["سيدة","سَيِّدَة"],["لاعبة","لاعِبَة"],["رجل","رَجُل"],["عطل","عُطْل"],["مسدس","مُسَدَّس"],["المسدس","المُسَدَّس"],
+ ["بندقية","بُنْدُقِيَّة"],["البندقية","البُنْدُقِيَّة"],["المجموعة","المَجْمُوعَة"],["مجموعة","مَجْمُوعَة"],["التأهيل","التَّأْهِيل"],["التعادل","التَّعَادُل"],["يُفض","يُفَضّ"],["الذخيرة","الذَّخِيرَة"],
+ ["10م","عَشَرَةِ أَمْتَار"],["50م","خَمْسِينَ مِتْرًا"],["م1","المَجْمُوعَةُ الأُولَى"]];
+const AL="\\u0600-\\u06FF";
+const SAY_RE=SAY_AR.sort((a,b)=>b[0].length-a[0].length).map(([w,v])=>[new RegExp("(^|[^"+AL+"])([وفب]?)"+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^"+AL+"])","g"),v]);
+function sayAr(t){ let o=" "+t+" "; SAY_RE.forEach(([re,v])=>{ o=o.replace(re,(m,a,b)=>a+b+v); }); return o.trim(); }
+/* an Arabic sentence with English commands inside is read in pieces: Arabic by the Arabic voice, English by the English voice */
+function sayPieces(pt){ if(!/[؀-ۿ]/.test(pt)) return [{t:pt,ar:false}];
+  const out=[]; const re=/[A-Za-z][A-Za-z0-9'’\-]*(?:[ .…·]+[A-Za-z0-9][A-Za-z0-9'’\-]*)*/g; let last=0, m;
+  while((m=re.exec(pt))){ const a=pt.slice(last,m.index); if(/[؀-ۿ0-9]/.test(a)) out.push({t:sayAr(a),ar:true}); out.push({t:m[0],ar:false}); last=m.index+m[0].length; }
+  const r=pt.slice(last); if(/[؀-ۿ0-9]/.test(r)) out.push({t:sayAr(r),ar:true}); return out; }
 function speak(text){
   if(!synth||!SOUND||!text) return;
   const parts=String(text).split(/(?<=[.!?؟…])\s+/).map(x=>x.trim()).filter(Boolean);
   const rate=[1,.8,1.2][$("vrate").selectedIndex]||1;
-  const run=()=>{ try{ window.__apU=[]; parts.forEach(pt=>{ const arabic=/[؀-ۿ]/.test(pt); const v=pickVoice(arabic); const u=new SpeechSynthesisUtterance(pt);
+  const run=()=>{ try{ window.__apU=[]; parts.flatMap(sayPieces).forEach(pc=>{ const pt=pc.t, arabic=pc.ar; const v=pickVoice(arabic); const u=new SpeechSynthesisUtterance(pt);
       if(v){u.voice=v;u.lang=v.lang;} else u.lang=arabic?"ar":"en-GB"; u.rate=rate; u.volume=1; window.__apU.push(u); synth.speak(u); }); if(synth.paused&&synth.resume) synth.resume(); }catch(e){} };
   try{ if(synth.speaking||synth.pending){ synth.cancel(); setTimeout(run,80); } else run(); }catch(e){}
 }
@@ -976,7 +1006,7 @@ if(!synth){ $("bvoice").disabled=true; }
 /* ================= info cards ================= */
 const INFOS=[
  {h:{ar:"البرنامج",en:"Programme"},p:{ar:"60 طلقة مباراة: 20 مرتكز ثم 20 راقد ثم 20 واقف، بهذا الترتيب. الزمن الكلي 105 دقائق في الميدان المفتوح (90 دقيقة في الميدان المغلق) على الأهداف الإلكترونية. 15 دقيقة إعداد واختبار مشتركة قبل المباراة. أعلى 8 إلى النهائي.",en:"60 MATCH shots: 20 kneeling, then 20 prone, then 20 standing, in that order. Total time 105 minutes on an outdoor range (90 minutes indoors) on electronic targets. A combined 15-minute Preparation and Sighting Time before the match. Top 8 to the Final."}},
- {h:{ar:"الجدول الزمني",en:"Timeline"},p:{ar:"−25:00 ATHLETES TO THE LINE · 10 دقائق تجهيز وفحوصات · PREPARATION AND SIGHTING TIME … START · بعد 14:30 «30 SECONDS» · END OF PREPARATION AND SIGHTING … STOP قبل البداية بحوالي 30 ثانية · 0:00 MATCH FIRING … START · 10 MINUTES و5 MINUTES · STOP عند 1:45:00.",en:"−25:00 ATHLETES TO THE LINE · 10 minutes set-up and checks · PREPARATION AND SIGHTING TIME … START · after 14:30 “30 SECONDS” · END OF PREPARATION AND SIGHTING … STOP about 30 s before the start · 0:00 MATCH FIRING … START · 10 MINUTES and 5 MINUTES · STOP at 1:45:00."}},
+ {h:{ar:"الجدول الزمني",en:"Timeline"},p:{ar:"ATHLETES TO THE LINE قبل وقت البداية بـ 25 دقيقة · بعد 10 دقائق تجهيز وفحوصات: PREPARATION AND SIGHTING TIME … START · بعد 14 دقيقة و30 ثانية: «30 SECONDS» · بعد 30 ثانية: END OF PREPARATION AND SIGHTING … STOP · بعد حوالي 30 ثانية لإعادة ضبط الأهداف: MATCH FIRING … START · بعد 95 دقيقة: «10 MINUTES» · بعد 5 دقائق: «5 MINUTES» · بعد 5 دقائق: STOP. يرمي كل لاعب الستين طلقة (20 مرتكز ثم 20 راقد ثم 20 واقف) بسرعته طوال زمن المباراة (105 دقائق)، ويغيّر وضعه بنفسه، وليس مجموعة بمجموعة.",en:"ATHLETES TO THE LINE 25 minutes before the start time · after 10 minutes set-up and checks: PREPARATION AND SIGHTING TIME … START · after 14 min 30 s: “30 SECONDS” · after 30 seconds: END OF PREPARATION AND SIGHTING … STOP · about 30 seconds to reset the targets: MATCH FIRING … START · after 95 minutes: “10 MINUTES” · after 5 minutes: “5 MINUTES” · after 5 minutes: STOP. Each athlete fires all 60 shots (20 kneeling, then 20 prone, then 20 standing) at his own pace within the match time (105 minutes), changing position himself, not series by series."}},
  {h:{ar:"تغيير الوضع",en:"Position changes"},p:{ar:"بعد المرتكز وبعد الراقد يحوّل اللاعب نفسه هدفه من MATCH إلى SIGHTING ثم يعيده إلى MATCH. طلقات اختبار غير محدودة قبل طلقات المباراة في الراقد والواقف، دون أي وقت إضافي. إذا نسي التحويل تُلغى الطلقات الزائدة في الوضع السابق ويُعاد الهدف إلى SIGHTING.",en:"After kneeling and after prone the athlete himself switches his target from MATCH to SIGHTING and back to MATCH. Unlimited sighters before the prone and standing MATCH shots, with no additional time. If he forgets to switch, the extra shots in the previous position are nullified and the target is reset to SIGHTING."}},
  {h:{ar:"الدرجات وفض التعادل",en:"Scoring & ties"},p:{ar:"الدائرة الكاملة (أعداد صحيحة). التعادل بالقاعدة 6.15.1: العشرات الداخلية، ثم آخر مجموعة من 10 طلقات رجوعاً، ثم طلقة بطلقة من الأخيرة (العشرة الداخلية أعلى)، ثم القيم العشرية.",en:"Full ring (integer). Ties by Rule 6.15.1: inner tens, then the last 10-shot series working backward, then shot by shot from the last (an inner ten outranks a 10), then decimals."}},
  {h:{ar:"القطارات",en:"Relays"},p:{ar:"قطار واحد: أعلى 8 إلى النهائي. أكثر من قطار تأهيل: راحة 30 دقيقة قبل نداء القطار التالي. إذا زاد اللاعبون عن سعة الميدان المفتوح تُقام قطارات تصفية في اليوم السابق.",en:"One relay: top 8 to the Final. More than one Qualification relay: a 30-minute break before the next relay is called. If entries exceed the outdoor range capacity, Elimination relays are held the day before."}},
@@ -1027,9 +1057,9 @@ const CASES=[
  {h:O("ترتيب الأوضاع","Order of positions"),x:O("لاعب يريد البدء بالراقد لأن الرياح هادئة الآن.","An athlete wants to start with prone because the wind is calm now."),
   q:O("هل يُسمح؟","Is it allowed?"),o:[O("نعم، الترتيب حر","Yes, the order is free"),O("لا، الترتيب إلزامي: مرتكز ثم راقد ثم واقف","No, the order is mandatory: kneeling, prone, standing"),O("بإذن لجنة الحكام","With Jury permission"),O("في الميدان المغلق فقط","Indoors only")],a:1,
   e:O("يجب رمي مسابقات الـ 3 أوضاع بالترتيب: مرتكز ثم راقد ثم واقف.","3 Positions events must be fired in the order kneeling, prone, standing."),r:"7.7.1"},
- {h:O("النداء إلى الخط","Call to the line"),x:O("قطار تأهيل يبدأ 09:00.","A qualification relay starts at 09:00."),
-  q:O("متى ATHLETES TO THE LINE؟","When is ATHLETES TO THE LINE?"),o:[O("08:45","08:45"),O("08:35","08:35"),O("08:30","08:30"),O("08:50","08:50")],a:1,
-  e:O("قبل البداية المعلنة بخمس وعشرين (25) دقيقة: 10 دقائق للتجهيز ثم 15 دقيقة إعداد واختبار.","Twenty-five (25) minutes before the scheduled start: 10 minutes to set up, then 15 minutes of preparation and sighting."),r:"6.11.9.2 · 6.11.1.1"},
+ {h:O("النداء إلى الخط","Call to the line"),x:O("يقترب وقت بداية قطار التأهيل.","The start time of a qualification relay is approaching."),
+  q:O("متى ATHLETES TO THE LINE؟","When is ATHLETES TO THE LINE?"),o:[O("قبل وقت البداية بـ 15 دقيقة","15 minutes before the start time"),O("قبل وقت البداية بـ 25 دقيقة","25 minutes before the start time"),O("قبل وقت البداية بـ 30 دقيقة","30 minutes before the start time"),O("قبل وقت البداية بـ 10 دقائق","10 minutes before the start time")],a:1,
+  e:O("قبل وقت البداية بخمس وعشرين (25) دقيقة: 10 دقائق للتجهيز ثم 15 دقيقة إعداد واختبار.","Twenty-five (25) minutes before the start time: 10 minutes to set up, then 15 minutes of preparation and sighting."),r:"6.11.9.2 · 6.11.1.1"},
  {h:O("طلقة قبل أمر البدء","Shot before START"),x:O("أطلق لاعب طلقة على هدف الاختبار قبل PREPARATION AND SIGHTING TIME … START، ولا علاقة لذلك بالسلامة.","An athlete fires at the sighting target before PREPARATION AND SIGHTING TIME … START; safety is not involved."),
   q:O("ما القرار؟","What is the ruling?"),o:[O("استبعاد","Disqualification"),O("أول طلقة مباراة تُسجَّل صفراً","The first competition shot is recorded as 0"),O("خصم نقطتين","−2 points"),O("لا شيء","Nothing")],a:1,
   e:O("إذا لم يتعلق الأمر بالسلامة تُسجَّل أول طلقة مباراة صفراً؛ وإذا تعلق بالسلامة يجوز الاستبعاد.","If safety is not involved the first competition shot is recorded as a miss; if safety is involved he may be disqualified."),r:"6.11.1.1 h"},
@@ -1110,7 +1140,10 @@ $("seek").oninput=e=>{stopPlay(); $("gate").hidden=true; go(+e.target.value,fals
 [1,2,4,8,16].forEach(v=>{ $("sp"+v).onclick=()=>{SPEED=v; [1,2,4,8,16].forEach(w=>$("sp"+w).setAttribute("aria-pressed",SPEED===w));}; });
 $("scen").onchange=e=>newScenario(+e.target.value);
 $("bstart").onclick=()=>{stopPlay(); closeTrainer(); $("gate").hidden=true; go(0,false);};
-$("vmode").onchange=()=>speakStep(); $("vvoice").onchange=e=>{ VOICE_PREF=e.target.value; try{localStorage.setItem(KEY+"-voice",VOICE_PREF)}catch(x){} speak("START"); }; $("vrate").onchange=()=>speakStep();
+$("vmode").onchange=()=>speakStep(); function sampleVoice(arabic){ const was=SOUND; SOUND=true; speak(arabic?"انتباه. ابدأ.":"ATHLETES TO THE LINE."); SOUND=was; }
+$("vvoice").onchange=e=>{ VOICE_PREF=e.target.value; try{localStorage.setItem(KEY+"-voice",VOICE_PREF)}catch(x){} sampleVoice(false); };
+$("vvoicear").onchange=e=>{ VOICE_PREF_AR=e.target.value; try{localStorage.setItem(KEY+"-voicear",VOICE_PREF_AR)}catch(x){} sampleVoice(true); };
+$("vtesten").onclick=()=>sampleVoice(false); $("vtestar").onclick=()=>sampleVoice(true); $("vrate").onchange=()=>speakStep();
 function applyNames(){ computeNames(); saveNames(); rebuild(true); render(false); }
 function renderNames(){ const tt=t(); const box=$("names"); box.innerHTML="";
   $("usenames").checked=USE_NAMES; $("usenamesl").textContent=tt.usenames; $("namespanel").hidden=!USE_NAMES;
