@@ -1,13 +1,14 @@
-/* 3P Qual – offline service worker. Change VERSION after every update of index.html */
-const PREFIX = "r3q-qual-";
-const VERSION = PREFIX + "v6";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./r3q-icon-180.png", "./r3q-icon-192.png", "./r3q-icon-512.png"];
+/* 50mR3P Final – offline service worker. Change VERSION after every update of index.html */
+const PREFIX = "r3p-final-";
+const OLD_PREFIX = "r3p50-final-";
+const VERSION = PREFIX + "v32";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(PREFIX) && k !== VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith(PREFIX) || k.startsWith(OLD_PREFIX)) && k !== VERSION).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {

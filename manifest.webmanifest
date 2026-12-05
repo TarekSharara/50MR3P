@@ -1,7 +1,7 @@
 {
-  "name": "3P Qual",
-  "short_name": "3P Qual",
-  "description": "50m Rifle 3 Positions Qualification Simulator",
+  "name": "50mR3P Final",
+  "short_name": "50mR3P Final",
+  "description": "50m Rifle 3 Positions Final Simulator",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -9,16 +9,16 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#EEF2F1",
-  "theme_color": "#4B5E2A",
+  "theme_color": "#2A4A2E",
   "icons": [
     {
-      "src": "r3q-icon-192.png",
+      "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "r3q-icon-512.png",
+      "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
